@@ -608,8 +608,8 @@ footer {
     <div class="safe-amount" id="safeAmount">Rp0</div>
 
     <p id="initialSafe">
-      Batas harian awal: Belum tersedia
-    </p>
+  Batas harian awal: Belum tersedia
+</p>
 
     <p id="safeDescription">
       Atur tanggal penerimaan berikutnya.
@@ -638,6 +638,11 @@ footer {
     <div class="category-row">
       <span>Pengeluaran hari ini</span>
       <b id="calcTodayExpense" class="red">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Pemasukan hari ini</span>
+      <b id="calcTodayIncome" class="blue" style="color:var(--green)">Rp0</b>
     </div>
 
     <div class="category-row">
@@ -879,7 +884,7 @@ function safeDaily() {
   return Math.floor(freeMoney() / days);
 }
 
-/* TAMBAHAN: HITUNG PENGELUARAN HARI INI & PENYESUAIAN BATAS HARIAN */
+/* TAMBAHAN: HITUNG PENGELUARAN, PEMASUKAN HARI INI & PENYESUAIAN BATAS HARIAN */
 
 function todayExpense() {
   const now = new Date();
@@ -887,6 +892,15 @@ function todayExpense() {
 
   return data.tx
     .filter(t => t.type === "out" && t.date === today)
+    .reduce((a, t) => a + Number(t.amount), 0);
+}
+
+function todayIncome() {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  return data.tx
+    .filter(t => t.type === "in" && t.date === today)
     .reduce((a, t) => a + Number(t.amount), 0);
 }
 
@@ -903,7 +917,7 @@ function todaySafeLeft() {
 
   const initialFree = Math.max(0, Number(data.allowance || 0) - sumAlloc());
   const baseDaily = Math.floor(initialFree / days);
-  return Math.max(0, baseDaily - todayExpense());
+  return Math.max(0, baseDaily + todayIncome() - todayExpense());
 }
 
 /* SIMPAN DATA */
@@ -1060,9 +1074,10 @@ function render() {
       ? '<div class="alert">Uang bebas sudah habis. Periksa kembali pengeluaran dan alokasimu.</div>'
       : "";
 
-  /* TAMBAHAN RENDER BATAS HARIAN MENYESUAIKAN PENGELUARAN */
+  /* TAMBAHAN RENDER BATAS HARIAN MENYESUAIKAN PENGELUARAN & PEMASUKAN */
 
   const spentToday = todayExpense();
+  const incomeToday = todayIncome();
   const leftToday = todaySafeLeft();
   const currentDaily = adjustedSafeDaily();
 
@@ -1075,21 +1090,22 @@ function render() {
       : "Batas harian awal: Belum tersedia";
 
   document.getElementById("calcTodayExpense").textContent = rupiah(spentToday);
+  document.getElementById("calcTodayIncome").textContent = "+" + rupiah(incomeToday);
   document.getElementById("calcTodayLeft").textContent =
     days === null || days === 0 ? "Rp0" : rupiah(leftToday);
 
-  if (days !== null && days > 0 && spentToday > 0) {
+  if (days !== null && days > 0 && (spentToday > 0 || incomeToday > 0)) {
     document.getElementById("dashSafe").textContent =
       `${rupiah(leftToday)} (sisa hari ini)`;
 
     document.getElementById("dashSafeDescription").textContent =
-      `Terpakai ${rupiah(spentToday)} hari ini. Batas harian saat ini: ${rupiah(currentDaily)}/hari.`;
+      `Hari ini: masuk +${rupiah(incomeToday)}, keluar −${rupiah(spentToday)}. Batas harian saat ini: ${rupiah(currentDaily)}/hari.`;
 
     document.getElementById("safeAmount").textContent =
       `${rupiah(currentDaily)} / hari`;
 
     document.getElementById("safeDescription").textContent =
-      `Sisa batas hari ini ${rupiah(leftToday)} dari batas awal ${rupiah(initialDaily)}/hari.`;
+      `Sisa batas hari ini ${rupiah(leftToday)} (masuk +${rupiah(incomeToday)}, keluar −${rupiah(spentToday)}). Batas awal: ${rupiah(initialDaily)}/hari.`;
   }
 
   /* MONITORING */
@@ -1123,7 +1139,7 @@ function render() {
     status.textContent = "Dana terpantau";
     status.style.color = "var(--blue)";
     description.textContent =
-      `Estimasi uang bebas adalah ${rupiah(spentToday > 0 ? currentDaily : safe)} per hari untuk ${days} hari tersisa.`;
+      `Estimasi uang bebas adalah ${rupiah(spentToday > 0 || incomeToday > 0 ? currentDaily : safe)} per hari untuk ${days} hari tersisa.`;
   }
 
   /* FORM PENGATURAN */
@@ -1217,9 +1233,8 @@ function saveSettings() {
 
 /* SIMPAN TRANSAKSI */
 
-const nowInit = new Date();
 document.getElementById("txDate").value =
-  `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, "0")}-${String(nowInit.getDate()).padStart(2, "0")}`;
+  new Date().toISOString().slice(0,10);
 
 document.getElementById("txForm").addEventListener("submit",function(e) {
 
@@ -1245,9 +1260,8 @@ document.getElementById("txForm").addEventListener("submit",function(e) {
 
   this.reset();
 
-  const nowReset = new Date();
   document.getElementById("txDate").value =
-    `${nowReset.getFullYear()}-${String(nowReset.getMonth() + 1).padStart(2, "0")}-${String(nowReset.getDate()).padStart(2, "0")}`;
+    new Date().toISOString().slice(0,10);
 
   save();
 
