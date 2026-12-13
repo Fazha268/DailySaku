@@ -793,7 +793,7 @@ const defaults = {
 let data;
 
 try {
-  data = JSON.parse(sessionStorage.getItem(KEY)) || defaults;
+  data = JSON.parse(localStorage.getItem(KEY)) || defaults;
 } catch(e) {
   data = defaults;
 }
