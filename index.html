@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailySaku - Monitoring Uang Saku</title>
+
+<style>
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --blue-light: #eff6ff;
+  --red: #ef4444;
+  --green: #16a34a;
+  --ink: #172554;
+  --muted: #64748b;
+  --line: #e5eaf2;
+  --bg: #f5f7fb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+.app {
+  max-width: 440px;
+  min-height: 100vh;
+  margin: auto;
+  background: white;
+  padding-bottom: 85px;
+  position: relative;
+}
+
+header {
+  padding: 22px 20px;
+  background: linear-gradient(135deg,#2563eb,#60a5fa);
+  color: white;
+  border-radius: 0 0 24px 24px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.avatar {
+  background: #ffffff35;
+  border-radius: 50%;
+  padding: 11px;
+}
+
+.greeting {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.header-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 6px 0 15px;
+}
+
+.balance-card {
+  background: white;
+  color: var(--ink);
+  border-radius: 17px;
+  padding: 17px;
+}
+
+.balance-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.balance-amount {
+  font-size: 27px;
+  font-weight: bold;
+  margin: 7px 0 15px;
+}
+
+.balance-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+}
+
+.stat b {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.blue { color: var(--blue); }
+.red { color: var(--red); }
+
+main { padding: 18px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 13px;
+}
+
+h2 {
+  font-size: 17px;
+  color: var(--ink);
+  margin: 0;
+}
+
+.subtle {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mini, .panel {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px;
+  background: white;
+}
+
+.icon {
+  background: var(--blue-light);
+  color: var(--blue);
+  padding: 9px;
+  display: inline-block;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.mini small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.mini strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--ink);
+}
+
+.panel { margin-top: 14px; }
+
+.panel-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.safe {
+  background: var(--blue-light);
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.safe-label {
+  color: var(--blue-dark);
+  font-size: 13px;
+}
+
+.safe-amount {
+  font-size: 25px;
+  font-weight: bold;
+  color: var(--blue);
+  margin: 9px 0;
+}
+
+.safe p, .note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.category-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.category-row b {
+  color: var(--ink);
+  text-align: right;
+}
+
+.progress {
+  height: 9px;
+  background: #eaf0f8;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress span {
+  height: 100%;
+  display: block;
+  background: var(--blue);
+  border-radius: 20px;
+}
+
+.redbar span { background: var(--red); }
+
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.tx-name { font-size: 13px; font-weight: bold; }
+.tx-date { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.tx-value { font-size: 12px; font-weight: bold; }
+.tx-value.in { color: var(--green); }
+.tx-value.out { color: var(--red); }
+
+.form-row { margin-bottom: 13px; }
+
+.form-row label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: white;
+  font-size: 13px;
+}
+
+input:focus, select:focus {
+  outline: 1px solid var(--blue);
+  border-color: var(--blue);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.primary {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  border: 0;
+  padding: 13px;
+  border-radius: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.secondary {
+  border: 1px solid #dbeafe;
+  background: var(--blue-light);
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.empty {
+  padding: 20px 5px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.alert {
+  background: #fff1f2;
+  color: #be123c;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.status {
+  font-size: 17px;
+  font-weight: bold;
+  color: var(--blue);
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px,100%);
+  height: 76px;
+  background: white;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 10;
+}
+
+nav button {
+  border: 0;
+  background: none;
+  color: #94a3b8;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+nav button.active {
+  color: var(--blue);
+  font-weight: bold;
+}
+
+.nav-icon { font-size: 20px; }
+
+footer {
+  text-align: center;
+  font-size: 10px;
+  color: #94a3b8;
+  padding: 20px;
+}
+
+@media(min-width:600px) {
+  body { padding: 20px 0; }
+  .app { border-radius: 25px; overflow: hidden; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="top">
+    <div class="brand">DailySaku</div>
+    <div class="avatar">D</div>
+  </div>
+
+  <div class="greeting">Halo, teman DailySaku 👋</div>
+  <div class="header-title">Pantau uang sakumu</div>
+
+  <div class="balance-card">
+    <div class="balance-label">Sisa uang saat ini</div>
+    <div class="balance-amount" id="headerBalance">Rp0</div>
+
+    <div class="balance-stats">
+      <div class="stat">
+        <small>Total pemasukan</small>
+        <b class="blue" id="headerIncome">Rp0</b>
+      </div>
+      <div class="stat">
+        <small>Total pengeluaran</small>
+        <b class="red" id="headerExpense">Rp0</b>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+
+  <div class="section-head">
+    <h2>Ringkasan keuangan</h2>
+    <span class="subtle" id="todayLabel"></span>
+  </div>
+
+  <div class="grid">
+    <div class="mini">
+      <div class="icon">💰</div>
+      <small>Uang saku awal</small>
+      <strong id="dashAllowance">Rp0</strong>
+    </div>
+
+    <div class="mini">
+      <div class="icon">📅</div>
+      <small>Sisa hari</small>
+      <strong id="dashDays">Belum diatur</strong>
+    </div>
+  </div>
+
+  <div class="safe">
+    <div class="safe-label">✨ Daily Safe-to-Spend</div>
+    <div class="safe-amount" id="dashSafe">Atur tanggal dulu</div>
+    <p id="dashSafeDescription">
+      Estimasi batas pengeluaran harian.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Alokasi kebutuhan wajib</div>
+    <div id="dashAllocation"></div>
+    <button class="secondary" style="width:100%"
+      onclick="showPage('allocation')">
+      Atur alokasi
+    </button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Transaksi terbaru</div>
+    <div id="recentTransactions"></div>
+  </div>
+
+</section>
+
+<!-- TRANSAKSI -->
+<section class="page" id="transactions">
+
+  <div class="section-head">
+    <h2>Catat transaksi</h2>
+  </div>
+
+  <div class="panel">
+    <form id="txForm">
+
+      <div class="form-row">
+        <label>Jenis transaksi</label>
+        <select id="txType">
+          <option value="out">Pengeluaran</option>
+          <option value="in">Pemasukan</option>
+        </select>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Nominal (Rp)</label>
+          <input id="txAmount" type="number" min="1"
+            placeholder="25000" required>
+        </div>
+
+        <div class="form-row">
+          <label>Tanggal</label>
+          <input id="txDate" type="date" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Kategori</label>
+        <select id="txCategory">
+          <option>Makan</option>
+          <option>Transportasi</option>
+          <option>Kos</option>
+          <option>Kuliah</option>
+          <option>Belanja</option>
+          <option>Hiburan</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Catatan</label>
+        <input id="txNote" placeholder="Contoh: makan siang">
+      </div>
+
+      <button class="primary" type="submit">
+        + Simpan transaksi
+      </button>
+
+    </form>
+  </div>
+
+  <div class="section-head" style="margin-top:22px">
+    <h2>Riwayat transaksi</h2>
+    <span class="subtle" id="txCount">0 transaksi</span>
+  </div>
+
+  <div class="panel" id="allTransactions"></div>
+
+</section>
+
+<!-- ALOKASI DAN PENGATURAN PERIODE -->
+<section class="page" id="allocation">
+
+  <div class="section-head">
+    <h2>Pengaturan uang saku</h2>
+  </div>
+
+  <div class="panel">
+
+    <div class="form-row">
+      <label>Total uang saku per periode (Rp)</label>
+      <input id="allowanceInput" type="number" min="0"
+        placeholder="Contoh: 1500000">
+    </div>
+
+    <div class="form-row">
+      <label>Periode penerimaan uang saku</label>
+      <select id="periodInput">
+        <option value="weekly">Setiap minggu</option>
+        <option value="biweekly">Dua minggu sekali</option>
+        <option value="monthly">Setiap bulan</option>
+        <option value="irregular">Tidak menentu</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>Tanggal penerimaan berikutnya</label>
+      <input id="nextDateInput" type="date">
+    </div>
+
+    <div class="note">
+      Masukkan tanggal penerimaan berikutnya agar
+      DailySaku dapat menghitung sisa hari secara otomatis.
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">Alokasi kebutuhan wajib</div>
+
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Kos (Rp)</label>
+        <input id="rentInput" type="number" min="0">
+      </div>
+
+      <div class="form-row">
+        <label>Makan (Rp)</label>
+        <input id="foodInput" type="number" min="0">
+      </div>
+
+      <div class="form-row">
+        <label>Transportasi (Rp)</label>
+        <input id="transportInput" type="number" min="0">
+      </div>
+
+      <div class="form-row">
+        <label>Kebutuhan kuliah (Rp)</label>
+        <input id="studyInput" type="number" min="0">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Kebutuhan lainnya (Rp)</label>
+      <input id="otherInput" type="number" min="0">
+    </div>
+
+    <button class="primary" onclick="saveSettings()">
+      Simpan pengaturan
+    </button>
+
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Ringkasan alokasi</div>
+    <div id="allocationSummary"></div>
+  </div>
+
+</section>
+
+<!-- DAILY SAFE TO SPEND -->
+<section class="page" id="safe">
+
+  <div class="section-head">
+    <h2>Daily Safe-to-Spend</h2>
+  </div>
+
+  <div class="safe">
+    <div class="safe-label">
+      Estimasi batas pengeluaran per hari
+    </div>
+
+    <div class="safe-amount" id="safeAmount">Rp0</div>
+
+    <p id="initialSafe">
+      Batas harian awal: Belum tersedia
+    </p>
+
+    <p id="safeDescription">
+      Atur tanggal penerimaan berikutnya.
+    </p>
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">Perhitungan</div>
+
+    <div class="category-row">
+      <span>Sisa uang saat ini</span>
+      <b id="calcBalance">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Sisa alokasi kebutuhan wajib</span>
+      <b id="calcReserved">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Uang bebas tersisa</span>
+      <b id="calcFree">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Pengeluaran hari ini</span>
+      <b id="calcTodayExpense" class="red">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Sisa batas hari ini</span>
+      <b id="calcTodayLeft" class="blue">Rp0</b>
+    </div>
+
+    <div class="category-row">
+      <span>Periode penerimaan</span>
+      <b id="calcPeriod">Belum diatur</b>
+    </div>
+
+    <div class="category-row">
+      <span>Hari hingga penerimaan</span>
+      <b id="calcDays">Belum diatur</b>
+    </div>
+
+    <div class="progress">
+      <span id="safeProgress" style="width:0%"></span>
+    </div>
+
+    <p class="note">
+      Rumus: uang bebas tersisa dibagi jumlah hari
+      sampai penerimaan berikutnya. Hasil merupakan
+      estimasi panduan, bukan batas wajib.
+    </p>
+
+    <div id="safeAlert"></div>
+
+  </div>
+
+</section>
+
+<!-- MONITORING -->
+<section class="page" id="monitor">
+
+  <div class="section-head">
+    <h2>Monitoring uang saku</h2>
+  </div>
+
+  <div class="grid">
+    <div class="mini">
+      <div class="icon">📥</div>
+      <small>Pemasukan</small>
+      <strong id="monitorIncome">Rp0</strong>
+    </div>
+
+    <div class="mini">
+      <div class="icon">📤</div>
+      <small>Pengeluaran</small>
+      <strong id="monitorExpense">Rp0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">Penggunaan uang saku</div>
+
+    <div class="category-row">
+      <span>Uang yang sudah digunakan</span>
+      <b id="usedPercent">0%</b>
+    </div>
+
+    <div class="progress redbar">
+      <span id="usedBar" style="width:0%"></span>
+    </div>
+
+    <div class="category-row">
+      <span>Sisa uang</span>
+      <b id="monitorBalance">Rp0</b>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="panel-title">Kecukupan uang saku</div>
+
+    <div class="status" id="adequacyStatus">
+      Belum ada data
+    </div>
+
+    <p class="note" id="adequacyText">
+      Lengkapi pengaturan uang saku.
+    </p>
+
+  </div>
+
+</section>
+
+<footer>
+  DailySaku • Prototype frontend untuk penelitian UI/UX
+</footer>
+
+</main>
+
+<nav>
+  <button class="active" data-page="dashboard"
+    onclick="showPage('dashboard')">
+    <span class="nav-icon">⌂</span>Beranda
+  </button>
+
+  <button data-page="transactions"
+    onclick="showPage('transactions')">
+    <span class="nav-icon">＋</span>Transaksi
+  </button>
+
+  <button data-page="allocation"
+    onclick="showPage('allocation')">
+    <span class="nav-icon">▤</span>Alokasi
+  </button>
+
+  <button data-page="safe"
+    onclick="showPage('safe')">
+    <span class="nav-icon">◷</span>Batas harian
+  </button>
+
+  <button data-page="monitor"
+    onclick="showPage('monitor')">
+    <span class="nav-icon">▥</span>Monitoring
+  </button>
+</nav>
+
+</div>
+
+<script>
+
+/* DATA APLIKASI */
+
+const KEY = "dailysaku_final";
+
+const defaults = {
+  allowance: 0,
+  period: "monthly",
+  nextDate: "",
+
+  alloc: {
+    Kos: 0,
+    Makan: 0,
+    Transportasi: 0,
+    "Kebutuhan kuliah": 0,
+    "Kebutuhan lainnya": 0
+  },
+
+  tx: []
+};
+
+let data;
+
+try {
+  data = JSON.parse(sessionStorage.getItem(KEY)) || defaults;
+} catch(e) {
+  data = defaults;
+}
+
+data.alloc = {
+  ...defaults.alloc,
+  ...(data.alloc || {})
+};
+
+data.tx = data.tx || [];
+
+/* FUNGSI DASAR */
+
+const rupiah = n =>
+  "Rp" + Math.max(0,Number(n)||0).toLocaleString("id-ID");
+
+const total = type =>
+  data.tx
+    .filter(t => t.type === type)
+    .reduce((a,t) => a + Number(t.amount),0);
+
+const income = () =>
+  Number(data.allowance || 0) + total("in");
+
+const expense = () => total("out");
+
+const balance = () =>
+  Number(data.allowance || 0) + total("in") - total("out");
+
+const sumAlloc = () =>
+  Object.values(data.alloc)
+    .reduce((a,b) => a + Number(b || 0),0);
+
+const periodName = () => ({
+  weekly: "Mingguan",
+  biweekly: "Dua minggu sekali",
+  monthly: "Bulanan",
+  irregular: "Tidak menentu"
+}[data.period] || "Belum diatur");
+
+/* HITUNG SISA ALOKASI */
+
+function reserved() {
+
+  const essentialSpent = data.tx
+    .filter(t =>
+      t.type === "out" &&
+      ["Kos","Makan","Transportasi","Kuliah","Lainnya"]
+        .includes(t.category)
+    )
+    .reduce((a,t) => a + Number(t.amount),0);
+
+  return Math.max(0,sumAlloc() - essentialSpent);
+}
+
+/* HITUNG SISA HARI OTOMATIS */
+
+function daysLeft() {
+
+  if (!data.nextDate) return null;
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const target = new Date(data.nextDate + "T00:00:00");
+
+  if (isNaN(target.getTime())) return null;
+
+  const difference = target.getTime() - today.getTime();
+
+  return Math.max(0,Math.ceil(difference / 86400000));
+}
+
+/* HITUNG UANG BEBAS */
+
+function freeMoney() {
+  return Math.max(0,balance() - reserved());
+}
+
+/* HITUNG DAILY SAFE-TO-SPEND */
+
+function safeDaily() {
+
+  const days = daysLeft();
+
+  if (days === null || days === 0) return 0;
+
+  return Math.floor(freeMoney() / days);
+}
+
+/* TAMBAHAN: HITUNG PENGELUARAN HARI INI & PENYESUAIAN BATAS HARIAN */
+
+function todayExpense() {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  return data.tx
+    .filter(t => t.type === "out" && t.date === today)
+    .reduce((a, t) => a + Number(t.amount), 0);
+}
+
+function adjustedSafeDaily() {
+  const days = daysLeft();
+  if (days === null || days === 0) return 0;
+
+  return Math.floor(freeMoney() / days);
+}
+
+function todaySafeLeft() {
+  const days = daysLeft();
+  if (days === null || days === 0) return 0;
+
+  const initialFree = Math.max(0, Number(data.allowance || 0) - sumAlloc());
+  const baseDaily = Math.floor(initialFree / days);
+  return Math.max(0, baseDaily - todayExpense());
+}
+
+/* SIMPAN DATA */
+
+function save() {
+  sessionStorage.setItem(KEY,JSON.stringify(data));
+  render();
+}
+
+/* NAVIGASI */
+
+function showPage(id) {
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active",page.id === id);
+  });
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle("active",button.dataset.page === id);
+  });
+}
+
+/* FORMAT TRANSAKSI */
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g,c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function txHtml(t) {
+
+  return `
+    <div class="transaction">
+      <div>
+        <div class="tx-name">
+          ${escapeHtml(t.note || t.category)}
+        </div>
+        <div class="tx-date">
+          ${escapeHtml(t.date)} • ${escapeHtml(t.category)}
+        </div>
+      </div>
+
+      <div class="tx-value ${t.type}">
+        ${t.type === "in" ? "+" : "−"}${rupiah(t.amount)}
+      </div>
+    </div>
+  `;
+}
+
+/* TAMPILKAN ALOKASI */
+
+function allocHtml() {
+
+  return Object.entries(data.alloc).map(([key,value]) => `
+    <div class="category-row">
+      <span>${escapeHtml(key)}</span>
+      <b>${rupiah(value)}</b>
+    </div>
+  `).join("");
+}
+
+/* RENDER SEMUA HALAMAN */
+
+function render() {
+
+  const bal = balance();
+  const days = daysLeft();
+  const safe = safeDaily();
+
+  /* HEADER */
+
+  document.getElementById("headerBalance").textContent = rupiah(bal);
+  document.getElementById("headerIncome").textContent = rupiah(income());
+  document.getElementById("headerExpense").textContent = rupiah(expense());
+
+  /* DASHBOARD */
+
+  document.getElementById("dashAllowance").textContent =
+    rupiah(data.allowance);
+
+  document.getElementById("dashDays").textContent =
+    days === null ? "Belum diatur" :
+    days === 0 ? "Hari penerimaan" : days + " hari";
+
+  document.getElementById("dashSafe").textContent =
+    days === null ? "Atur tanggal dulu" :
+    days === 0 ? "Rp0 / hari" :
+    rupiah(safe) + " / hari";
+
+  document.getElementById("dashSafeDescription").textContent =
+    days === null
+      ? "Atur tanggal penerimaan berikutnya."
+      : days === 0
+      ? "Hari penerimaan uang saku telah tiba. Perbarui tanggal untuk periode selanjutnya."
+      : `Uang bebas ${rupiah(freeMoney())} dibagi untuk ${days} hari tersisa.`;
+
+  document.getElementById("dashAllocation").innerHTML = allocHtml();
+
+  /* RIWAYAT */
+
+  const sorted = [...data.tx].sort((a,b) =>
+    b.date.localeCompare(a.date)
+  );
+
+  document.getElementById("recentTransactions").innerHTML =
+    sorted.slice(0,3).map(txHtml).join("") ||
+    '<div class="empty">Belum ada transaksi.</div>';
+
+  document.getElementById("allTransactions").innerHTML =
+    sorted.map(txHtml).join("") ||
+    '<div class="empty">Belum ada transaksi.</div>';
+
+  document.getElementById("txCount").textContent =
+    data.tx.length + " transaksi";
+
+  /* HALAMAN SAFE TO SPEND */
+
+  document.getElementById("safeAmount").textContent =
+    days === null ? "Belum diatur" :
+    days === 0 ? "Rp0 / hari" :
+    rupiah(safe) + " / hari";
+
+  document.getElementById("safeDescription").textContent =
+    days === null
+      ? "Atur tanggal penerimaan di menu Alokasi."
+      : days === 0
+      ? "Tanggal penerimaan berikutnya sudah tiba."
+      : `Uang bebas ${rupiah(freeMoney())} dibagi selama ${days} hari.`;
+
+  document.getElementById("calcBalance").textContent = rupiah(bal);
+  document.getElementById("calcReserved").textContent = rupiah(reserved());
+  document.getElementById("calcFree").textContent = rupiah(freeMoney());
+  document.getElementById("calcDays").textContent =
+    days === null ? "Belum diatur" : days + " hari";
+
+  document.getElementById("calcPeriod").textContent = periodName();
+
+  const percent = data.allowance > 0
+    ? Math.min(100,Math.round(expense() / data.allowance * 100))
+    : 0;
+
+  document.getElementById("safeProgress").style.width =
+    percent + "%";
+
+  document.getElementById("safeAlert").innerHTML =
+    days === 0
+      ? '<div class="alert">Tanggal penerimaan telah tiba. Silakan perbarui pengaturan periode uang saku.</div>'
+      : freeMoney() <= 0
+      ? '<div class="alert">Uang bebas sudah habis. Periksa kembali pengeluaran dan alokasimu.</div>'
+      : "";
+
+  /* TAMBAHAN RENDER BATAS HARIAN MENYESUAIKAN PENGELUARAN */
+
+  const spentToday = todayExpense();
+  const leftToday = todaySafeLeft();
+  const currentDaily = adjustedSafeDaily();
+
+  const initialFree = Math.max(0, Number(data.allowance || 0) - sumAlloc());
+  const initialDaily = days > 0 ? Math.floor(initialFree / days) : 0;
+
+  document.getElementById("initialSafe").textContent =
+    days > 0
+      ? `Batas harian awal: ${rupiah(initialDaily)} / hari`
+      : "Batas harian awal: Belum tersedia";
+
+  document.getElementById("calcTodayExpense").textContent = rupiah(spentToday);
+  document.getElementById("calcTodayLeft").textContent =
+    days === null || days === 0 ? "Rp0" : rupiah(leftToday);
+
+  if (days !== null && days > 0 && spentToday > 0) {
+    document.getElementById("dashSafe").textContent =
+      `${rupiah(leftToday)} (sisa hari ini)`;
+
+    document.getElementById("dashSafeDescription").textContent =
+      `Terpakai ${rupiah(spentToday)} hari ini. Batas harian saat ini: ${rupiah(currentDaily)}/hari.`;
+
+    document.getElementById("safeAmount").textContent =
+      `${rupiah(currentDaily)} / hari`;
+
+    document.getElementById("safeDescription").textContent =
+      `Sisa batas hari ini ${rupiah(leftToday)} dari batas awal ${rupiah(initialDaily)}/hari.`;
+  }
+
+  /* MONITORING */
+
+  document.getElementById("monitorIncome").textContent = rupiah(income());
+  document.getElementById("monitorExpense").textContent = rupiah(expense());
+  document.getElementById("monitorBalance").textContent = rupiah(bal);
+
+  document.getElementById("usedPercent").textContent = percent + "%";
+  document.getElementById("usedBar").style.width = percent + "%";
+
+  const status = document.getElementById("adequacyStatus");
+  const description = document.getElementById("adequacyText");
+
+  if (days === null) {
+    status.textContent = "Belum ada data";
+    status.style.color = "var(--blue)";
+    description.textContent =
+      "Atur tanggal penerimaan berikutnya untuk memantau kecukupan uang.";
+  } else if (days === 0) {
+    status.textContent = "Periode berakhir";
+    status.style.color = "var(--red)";
+    description.textContent =
+      "Perbarui tanggal penerimaan untuk memulai pemantauan periode berikutnya.";
+  } else if (freeMoney() <= 0) {
+    status.textContent = "Perlu diperhatikan";
+    status.style.color = "var(--red)";
+    description.textContent =
+      "Uang bebas sudah tidak tersedia berdasarkan alokasi dan transaksi.";
+  } else {
+    status.textContent = "Dana terpantau";
+    status.style.color = "var(--blue)";
+    description.textContent =
+      `Estimasi uang bebas adalah ${rupiah(spentToday > 0 ? currentDaily : safe)} per hari untuk ${days} hari tersisa.`;
+  }
+
+  /* FORM PENGATURAN */
+
+  document.getElementById("allowanceInput").value =
+    data.allowance || "";
+
+  document.getElementById("periodInput").value =
+    data.period || "monthly";
+
+  document.getElementById("nextDateInput").value =
+    data.nextDate || "";
+
+  document.getElementById("rentInput").value =
+    data.alloc.Kos || 0;
+
+  document.getElementById("foodInput").value =
+    data.alloc.Makan || 0;
+
+  document.getElementById("transportInput").value =
+    data.alloc.Transportasi || 0;
+
+  document.getElementById("studyInput").value =
+    data.alloc["Kebutuhan kuliah"] || 0;
+
+  document.getElementById("otherInput").value =
+    data.alloc["Kebutuhan lainnya"] || 0;
+
+  document.getElementById("allocationSummary").innerHTML =
+    allocHtml() + `
+      <div class="category-row">
+        <b>Total alokasi</b>
+        <b>${rupiah(sumAlloc())}</b>
+      </div>
+      <div class="category-row">
+        <span>Uang saku setelah alokasi</span>
+        <b>${rupiah(Math.max(0,data.allowance-sumAlloc()))}</b>
+      </div>
+    `;
+}
+
+/* SIMPAN PENGATURAN */
+
+function saveSettings() {
+
+  const allowance = Number(
+    document.getElementById("allowanceInput").value
+  ) || 0;
+
+  const period = document.getElementById("periodInput").value;
+
+  const nextDate = document.getElementById("nextDateInput").value;
+
+  if (!nextDate) {
+    alert("Silakan isi tanggal penerimaan berikutnya.");
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const target = new Date(nextDate + "T00:00:00");
+
+  if (target < today) {
+    alert("Tanggal penerimaan berikutnya tidak boleh di masa lalu.");
+    return;
+  }
+
+  const alloc = {
+    Kos: Number(document.getElementById("rentInput").value) || 0,
+    Makan: Number(document.getElementById("foodInput").value) || 0,
+    Transportasi: Number(document.getElementById("transportInput").value) || 0,
+    "Kebutuhan kuliah": Number(document.getElementById("studyInput").value) || 0,
+    "Kebutuhan lainnya": Number(document.getElementById("otherInput").value) || 0
+  };
+
+  if (Object.values(alloc).reduce((a,b) => a+b,0) > allowance) {
+    alert("Total alokasi tidak boleh melebihi uang saku.");
+    return;
+  }
+
+  data.allowance = allowance;
+  data.period = period;
+  data.nextDate = nextDate;
+  data.alloc = alloc;
+
+  save();
+
+  alert("Pengaturan DailySaku berhasil disimpan!");
+}
+
+/* SIMPAN TRANSAKSI */
+
+const nowInit = new Date();
+document.getElementById("txDate").value =
+  `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, "0")}-${String(nowInit.getDate()).padStart(2, "0")}`;
+
+document.getElementById("txForm").addEventListener("submit",function(e) {
+
+  e.preventDefault();
+
+  const amount = Number(
+    document.getElementById("txAmount").value
+  );
+
+  if (!amount || amount <= 0) {
+    alert("Masukkan nominal transaksi yang valid.");
+    return;
+  }
+
+  data.tx.push({
+    id: Date.now(),
+    type: document.getElementById("txType").value,
+    amount: amount,
+    date: document.getElementById("txDate").value,
+    category: document.getElementById("txCategory").value,
+    note: document.getElementById("txNote").value.trim()
+  });
+
+  this.reset();
+
+  const nowReset = new Date();
+  document.getElementById("txDate").value =
+    `${nowReset.getFullYear()}-${String(nowReset.getMonth() + 1).padStart(2, "0")}-${String(nowReset.getDate()).padStart(2, "0")}`;
+
+  save();
+
+  alert("Transaksi berhasil disimpan!");
+});
+
+/* TANGGAL DASHBOARD */
+
+document.getElementById("todayLabel").textContent =
+  new Date().toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+
+/* PERBARUI HITUNGAN SAAT HALAMAN DIBUKA KEMBALI */
+
+document.addEventListener("visibilitychange",() => {
+  if (!document.hidden) render();
+});
+
+/* JALANKAN APLIKASI */
+
+render();
+
+</script>
+</body>
+</html>
